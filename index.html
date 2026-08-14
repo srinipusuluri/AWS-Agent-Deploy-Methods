@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS AI Agent Deployment Atlas — QR Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b1220; --panel:#111a2e; --panel-2:#16223c; --line:#243350;
+    --mist:#8ea2c6; --chalk:#e7eefb; --dim:#5f7196;
+    --amber:#ffb454; --jade:#3ddc97; --sky:#5cc8ff; --rose:#ff7a90; --violet:#b088ff;
+    --shadow:0 20px 50px -20px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(80,120,255,.10), transparent 60%),
+      radial-gradient(900px 500px at 0% 10%, rgba(61,220,151,.07), transparent 55%),
+      var(--ink);
+    color:var(--chalk);
+    font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.5;letter-spacing:.1px;-webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.82);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:6px;height:56px;overflow-x:auto}
+  nav .brand{font-weight:700;font-size:14px;letter-spacing:-.3px;margin-right:14px;white-space:nowrap}
+  nav .brand .b{color:var(--amber)}
+  nav a{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mist);
+    padding:7px 12px;border-radius:8px;white-space:nowrap;transition:.15s}
+  nav a:hover{background:var(--panel);color:var(--chalk)}
+
+  /* HERO */
+  header.hero{padding:60px 0 26px;position:relative;overflow:hidden}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:3px;
+    text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--amber)}
+  h1{font-size:clamp(34px,5.4vw,60px);font-weight:700;line-height:1.02;margin:14px 0 12px;letter-spacing:-1.5px}
+  h1 .g{background:linear-gradient(100deg,var(--amber),var(--jade));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--mist);max-width:730px;font-size:17px}
+  .metastrip{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+  .metastrip .m{display:flex;flex-direction:column}
+  .metastrip .n{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:700}
+  .metastrip .l{font-size:12px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+
+  /* section headings */
+  .sec{margin:56px 0 4px;display:flex;align-items:baseline;gap:14px;scroll-margin-top:70px}
+  .sec .num{font-family:"JetBrains Mono",monospace;color:var(--amber);font-size:13px;font-weight:700}
+  .sec h2{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .sec p{color:var(--dim);font-size:14px;margin-left:auto;max-width:420px;text-align:right}
+
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 8px}
+  .toolbar .lbl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--dim);margin-right:6px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--mist);
+    padding:8px 14px;border-radius:100px;font-size:13px;cursor:pointer;transition:.18s;
+    font-weight:500;display:inline-flex;align-items:center;gap:8px}
+  .chip:hover{border-color:var(--mist);color:var(--chalk)}
+  .chip.active{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot.free{background:var(--jade)} .dot.low{background:var(--sky)}
+  .dot.paid{background:var(--amber)} .dot.ent{background:var(--rose)}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;margin:22px 0 10px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);border-radius:18px;padding:22px;position:relative;
+    transition:.2s;overflow:hidden;display:flex;flex-direction:column}
+  .card::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,var(--sky))}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .rank{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--dim);font-weight:700}
+  .tier{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:1.5px;
+    text-transform:uppercase;padding:5px 9px;border-radius:6px;font-weight:700;white-space:nowrap}
+  .tier.free{background:rgba(61,220,151,.14);color:var(--jade);border:1px solid rgba(61,220,151,.3)}
+  .tier.low{background:rgba(92,200,255,.13);color:var(--sky);border:1px solid rgba(92,200,255,.3)}
+  .tier.paid{background:rgba(255,180,84,.13);color:var(--amber);border:1px solid rgba(255,180,84,.3)}
+  .tier.ent{background:rgba(255,122,144,.13);color:var(--rose);border:1px solid rgba(255,122,144,.3)}
+  .card h3{font-size:21px;font-weight:700;margin:14px 0 3px;letter-spacing:-.4px}
+  .card .kind{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent,var(--sky));letter-spacing:1px;text-transform:uppercase}
+  .card .desc{color:var(--mist);font-size:14px;margin:12px 0 14px}
+  .usecase{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:14px}
+  .usecase .ut{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+  .usecase .ud{font-size:13.5px;color:var(--chalk)}
+  .rowline{display:flex;gap:8px;font-size:12.5px;color:var(--mist);margin:5px 0}
+  .rowline b{color:var(--chalk);font-weight:600;min-width:74px;display:inline-block}
+  .spec{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+  .spec span{font-family:"JetBrains Mono",monospace;font-size:11px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px 8px;border-radius:6px;color:var(--mist)}
+  .steps{margin-top:auto}
+  .steps summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent,var(--sky));list-style:none;display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .steps summary::-webkit-details-marker{display:none}
+  .steps summary .arw{transition:.2s;font-size:11px}
+  .steps[open] summary .arw{transform:rotate(90deg)}
+  .steps ol{margin:6px 0 4px;padding-left:0;counter-reset:s;list-style:none}
+  .steps ol li{counter-increment:s;position:relative;padding:7px 0 7px 30px;font-size:13px;color:var(--mist);border-bottom:1px dashed rgba(255,255,255,.05)}
+  .steps ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:20px;height:20px;background:var(--accent,var(--sky));color:var(--ink);border-radius:6px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace}
+  .steps ol li b{color:var(--chalk)}
+  .steps ol li:last-child{border-bottom:none}
+
+  /* signup flow */
+  .flow{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:18px}
+  .flow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:16px}
+  .fstep{position:relative;padding:18px;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px}
+  .fstep .fn{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--amber);font-weight:700}
+  .fstep h4{font-size:16px;margin:8px 0 6px}
+  .fstep p{font-size:13px;color:var(--mist)}
+  .fstep .tag{display:inline-block;margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--jade)}
+
+  /* table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin-top:18px}
+  table{width:100%;border-collapse:collapse;min-width:820px}
+  th,td{text-align:left;padding:13px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+  th{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);background:rgba(255,255,255,.02);position:sticky;top:0}
+  td b{color:var(--chalk)}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  .pill{font-family:"JetBrains Mono",monospace;font-size:10px;padding:3px 8px;border-radius:5px;font-weight:700}
+  .p-free{background:rgba(61,220,151,.14);color:var(--jade)}
+  .p-low{background:rgba(92,200,255,.14);color:var(--sky)}
+  .p-paid{background:rgba(255,180,84,.14);color:var(--amber)}
+  .p-ent{background:rgba(255,122,144,.14);color:var(--rose)}
+
+  /* callout */
+  .note{border:1px solid rgba(255,180,84,.35);background:rgba(255,180,84,.06);border-radius:14px;padding:16px 18px;margin-top:22px;display:flex;gap:14px;align-items:flex-start}
+  .note.jade{border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.06)}
+  .note .ic{font-size:20px}
+  .note b{color:var(--amber)} .note.jade b{color:var(--jade)}
+  .note p{font-size:13.5px;color:var(--mist)}
+
+  /* CDK project */
+  .proj{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);border-radius:18px;padding:0;margin-top:18px;overflow:hidden}
+  .proj-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .proj-head .t{font-weight:700;font-size:16px}
+  .proj-head .path{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--dim)}
+  .proj-body{display:grid;grid-template-columns:230px 1fr;min-height:420px}
+  .filetree{border-right:1px solid var(--line);padding:14px 10px;background:rgba(0,0,0,.15)}
+  .filetree .fnode{font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--mist);display:flex;align-items:center;gap:8px;transition:.12s}
+  .filetree .fnode:hover{background:rgba(255,255,255,.04);color:var(--chalk)}
+  .filetree .fnode.active{background:var(--accent-soft,rgba(92,200,255,.14));color:var(--chalk)}
+  .filetree .dir{color:var(--dim);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:12px 10px 4px}
+  .filetree .fnode .fi{opacity:.7}
+  .codepane{position:relative;min-width:0}
+  .codebar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.12)}
+  .codebar .cf{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--sky)}
+  .copybtn{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--panel);border:1px solid var(--line);color:var(--mist);padding:6px 11px;border-radius:7px;cursor:pointer;transition:.15s}
+  .copybtn:hover{border-color:var(--sky);color:var(--chalk)}
+  .copybtn.done{border-color:var(--jade);color:var(--jade)}
+  pre{margin:0;padding:18px;overflow:auto;max-height:520px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;color:#cdd9f0}
+  pre .cm{color:#5f7196;font-style:italic}
+  pre .kw{color:#ff7a90} pre .st{color:#3ddc97} pre .fn{color:#5cc8ff} pre .nm{color:#ffb454}
+
+  /* commands */
+  .cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+  .cmd{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .cmd .cl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .cmd code{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--jade);display:block;word-break:break-all}
+  .cmd .desc{font-size:12px;color:var(--mist);margin-top:8px}
+
+  footer{margin:56px 0 40px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+  a{color:var(--sky);text-decoration:none}
+  .hide{display:none!important}
+  @media(max-width:760px){.sec p{display:none}.proj-body{grid-template-columns:1fr}.filetree{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">AWS Agent <span class="b">Atlas</span></span>
+  <a href="#signup">Signup</a>
+  <a href="#methods">12 Methods</a>
+  <a href="#compare">Compare</a>
+  <a href="#project">CDK Project</a>
+  <a href="#deploy">Deploy</a>
+  <a href="#costs">Cost Traps</a>
+  <a href="#mcp">MCP Servers</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Deployment Atlas · Updated Aug 2026</div>
+  <h1>Ship your AI agent on AWS.<br><span class="g">Twelve ways, one map, real code.</span></h1>
+  <p class="lede">Every practical path to run an AI agent — or your QR app — on AWS. Filter twelve methods by budget, read the exact signup + deploy steps, then grab a ready-to-run CDK project that deploys to Lambda, App Runner, or Fargate with one command each.</p>
+  <div class="metastrip">
+    <div class="m"><span class="n">12</span><span class="l">Deploy methods</span></div>
+    <div class="m"><span class="n">4</span><span class="l">Cost tiers</span></div>
+    <div class="m"><span class="n">3</span><span class="l">One-command targets</span></div>
+    <div class="m"><span class="n">$0</span><span class="l">Entry point</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+  <!-- SIGNUP -->
+  <div class="sec" id="signup"><span class="num">01</span><h2>Getting an AWS account</h2>
+    <p>One account powers all twelve methods. Free vs paid is a usage limit, not an account type.</p></div>
+  <div class="flow">
+    <p style="color:var(--mist);font-size:14px">The <b style="color:var(--chalk)">Free Tier</b> is not a separate account — it's automatic usage credit on a standard account. A card is always required; set a billing alarm to stay safe.</p>
+    <div class="flow-grid">
+      <div class="fstep"><div class="fn">STEP 01</div><h4>Create the account</h4><p>aws.amazon.com → "Create an AWS Account". Email, password, name.</p><span class="tag">~5 min · free</span></div>
+      <div class="fstep"><div class="fn">STEP 02</div><h4>Add a payment card</h4><p>Required even for free tier. ~$1 verification hold, then refunded.</p><span class="tag">card needed</span></div>
+      <div class="fstep"><div class="fn">STEP 03</div><h4>Verify + support</h4><p>Phone/SMS verify, then choose the <b>Basic (free)</b> support plan.</p><span class="tag">choose basic</span></div>
+      <div class="fstep"><div class="fn">STEP 04</div><h4>Set a billing alarm</h4><p>Billing → Budgets → $1–5 alert. Your safety net against surprises.</p><span class="tag">do this first</span></div>
+      <div class="fstep"><div class="fn">STEP 05</div><h4>Enable Bedrock models</h4><p>For AI methods: Bedrock → Model access → request Claude / Titan.</p><span class="tag">for AI methods</span></div>
+    </div>
+  </div>
+
+  <!-- METHODS -->
+  <div class="sec" id="methods"><span class="num">02</span><h2>The twelve deployment methods</h2>
+    <p>Filter by budget. Each card has a use case, cost, scaling, and deploy steps.</p></div>
+  <div class="toolbar">
+    <span class="lbl">Filter by cost</span>
+    <button class="chip active" data-f="all">All 12</button>
+    <button class="chip" data-f="free"><span class="dot free"></span>Free-eligible</button>
+    <button class="chip" data-f="low"><span class="dot low"></span>Low cost</button>
+    <button class="chip" data-f="paid"><span class="dot paid"></span>Pay-as-you-go</button>
+    <button class="chip" data-f="ent"><span class="dot ent"></span>Enterprise</button>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="note"><span class="ic">⚠️</span>
+    <p><b>The agent landscape shifted in 2026.</b> Amazon <b>Bedrock Agents (Classic)</b> is closed to new customers after July 30, 2026 and now in maintenance mode. Its replacement, <b>Bedrock AgentCore</b>, is the managed path Amazon steers new builds toward — ranked #1 below. Classic is #12, legacy/migration only.</p>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="sec" id="compare"><span class="num">03</span><h2>Side-by-side comparison</h2>
+    <p>Narrow twelve to two: scan cost, scale-to-zero, container, and best-fit.</p></div>
+  <div class="tblwrap"><table>
+    <thead><tr><th>Method</th><th>Cost tier</th><th>Scale to $0?</th><th>Container?</th><th>Managed agent?</th><th>Best for</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+
+  <div class="note jade"><span class="ic">💡</span>
+    <p><b>For your QR app:</b> it's stateless, fast, and containerized — the profile for <b>Lambda (container image)</b> on the permanent free tier (1M requests + 400,000 GB-seconds every month, no expiry). If you'd rather stay always-warm with no cold-start tuning, <b>App Runner</b> is simplest but bills from day one. Neither Fargate nor App Runner has a free tier. The CDK project below deploys to all three.</p>
+  </div>
+
+  <!-- PROJECT -->
+  <div class="sec" id="project"><span class="num">04</span><h2>The CDK project</h2>
+    <p>A containerized FastAPI QR service + CDK stacks. Click a file to read the code.</p></div>
+  <div class="proj">
+    <div class="proj-head">
+      <span class="t">qr-app-cdk</span>
+      <span class="path">CDK · TypeScript · one image, three targets</span>
+    </div>
+    <div class="proj-body">
+      <div class="filetree" id="tree"></div>
+      <div class="codepane">
+        <div class="codebar"><span class="cf" id="cf">app/main.py</span>
+          <button class="copybtn" id="copy">Copy</button></div>
+        <pre id="code"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPLOY -->
+  <div class="sec" id="deploy"><span class="num">05</span><h2>Deploy commands</h2>
+    <p>Prereqs once, then one command per target. Every command copies on click.</p></div>
+  <div class="note jade" style="margin-top:14px"><span class="ic">▶</span>
+    <p><b>First, once per account/region:</b> &nbsp;<span class="mono" style="color:var(--jade)">npm install</span> &nbsp;→&nbsp; <span class="mono" style="color:var(--jade)">aws configure</span> &nbsp;→&nbsp; <span class="mono" style="color:var(--jade)">npx cdk bootstrap</span>. Then pick a target below.</p>
+  </div>
+  <div class="cmds" id="cmds"></div>
+
+  <!-- COSTS -->
+  <div class="sec" id="costs"><span class="num">06</span><h2>Cost tripwires</h2>
+    <p>Two lines that can turn a $0 project into a monthly bill. Know them first.</p></div>
+  <div class="cmds">
+    <div class="cmd"><div class="cl">Trap 01 · Fargate NAT</div><code>natGateways: 1</code>
+      <div class="desc">The Fargate stack's VPC includes 1 NAT gateway (~$32/mo) whether or not traffic flows. Set <b class="mono" style="color:var(--chalk)">natGateways: 0</b> + public subnets if you don't need private egress.</div></div>
+    <div class="cmd"><div class="cl">Trap 02 · Always-on billing</div><code>App Runner + Fargate</code>
+      <div class="desc">Both bill from day one — no free tier. Only <b class="mono" style="color:var(--chalk)">deploy:lambda</b> sits in the permanent free tier. For a QR app, that's the one to run.</div></div>
+    <div class="cmd"><div class="cl">Safety · Tear down</div><code>npm run destroy:all</code>
+      <div class="desc">Removes every stack and stops all charges. Run it the moment you're done testing.</div></div>
+  </div>
+
+  <!-- MCP SERVERS -->
+  <div class="sec" id="mcp"><span class="num">07</span><h2>MCP servers that support these deploys</h2>
+    <p>Open-source AWS Labs MCP servers that let an AI assistant scaffold, cost, and ship each target.</p></div>
+  <div class="note jade" style="margin-top:14px"><span class="ic">🔌</span>
+    <p><b>What these are:</b> AWS Labs publishes open-source <b>MCP servers</b> that give an AI coding assistant (Claude Code, Cursor, Kiro) real-time, best-practice knowledge of AWS services — so it can generate correct CDK/Terraform, estimate cost before deploy, and interact with Lambda / ECS / EKS the right way. Filter by the deploy target each one serves.</p>
+  </div>
+  <div class="toolbar">
+    <span class="lbl">Filter by role</span>
+    <button class="chip active" data-mf="all">All</button>
+    <button class="chip" data-mf="iac">IaC / scaffolding</button>
+    <button class="chip" data-mf="compute">Compute targets</button>
+    <button class="chip" data-mf="agent">Agents / models</button>
+    <button class="chip" data-mf="ops">Cost / docs / ops</button>
+  </div>
+  <div class="grid" id="mcpgrid"></div>
+  <div class="note"><span class="ic">⚠️</span>
+    <p><b>Two things worth knowing.</b> The older <b>CDK MCP Server</b> is being folded into the newer <b>AWS IaC MCP Server</b> — both are listed below, with CDK marked as transitioning. And these servers <b>advise and scaffold</b>; the actual deploy still runs through <span class="mono" style="color:var(--chalk)">cdk deploy</span> / the AWS CLI. Confirm exact package names on the <a href="https://awslabs.github.io/mcp/" target="_blank" rel="noopener">AWS Labs MCP site</a> before installing.</p>
+  </div>
+
+  <footer>
+    <span>Figures are 2026 US-East list pricing — confirm on AWS pricing pages. Bedrock Agents Classic closed to new customers Jul 30, 2026.</span>
+    <span class="mono">atlas · v2.0 · qr edition</span>
+  </footer>
+</div>
+
+<script>
+/* ---------- 12 METHODS ---------- */
+const methods=[
+ {rank:"01",name:"Bedrock AgentCore Runtime",kind:"Managed agent · serverless",tier:"paid",accent:"var(--amber)",
+  desc:"Amazon's flagship 2026 path for production agents. Bring any framework (LangGraph, CrewAI, Strands) and any model; runs serverless with session isolation, memory, gateway, and observability — no infra.",
+  use:"An IT-ops agent that detects anomalies, runs runbook remediation, and escalates to a human when confidence is low.",
+  cost:"Per agent-invocation + Gateway request charges. No free tier.",scale:"Serverless, near scale-to-zero",container:"Optional",managed:"Yes",
+  specs:["any framework","any model","memory","gateway","VPC/PrivateLink"],
+  steps:["<b>Enable Bedrock</b> + request model access.","Build your agent in any framework.","<b>Package with the AgentCore CLI</b> or AWS CDK.","Deploy to <b>AgentCore Runtime</b> — isolated serverless endpoint.","Add Memory + Observability; A/B test before flipping traffic."]},
+ {rank:"02",name:"AWS Lambda (container image)",kind:"Serverless function",tier:"free",accent:"var(--jade)",
+  desc:"Package your agent or app as a Docker image (up to 10GB) and run it as a function. The permanent free tier makes this the cheapest real option for light, stateless workloads.",
+  use:"Your QR-code generator, or an event-driven agent that fires on an S3 upload / API call and returns fast.",
+  cost:"1M requests + 400k GB-sec free EVERY month, forever. Then $0.20/M req.",scale:"True scale-to-zero",container:"Yes (image)",managed:"No",
+  specs:["10GB image max","15-min timeout","Graviton -20%","function URL"],
+  steps:["Write a Dockerfile; add the Lambda runtime client.","<b>Build + push to ECR</b> (500MB free 12mo).","Create a Lambda function → <b>Container image</b>.","Add a <b>Function URL</b> or API Gateway for HTTPS.","Set memory/timeout; test — likely $0."]},
+ {rank:"03",name:"AWS App Runner",kind:"Managed container service",tier:"low",accent:"var(--sky)",
+  desc:"The simplest always-on container path. Point it at an ECR image or repo; App Runner builds, deploys, load-balances, and gives HTTPS + auto-scaling with zero orchestration.",
+  use:"A customer-facing agent web service or API that needs to be always warm with no cold starts.",
+  cost:"Active + idle compute billed. No free tier — ~$5–25/mo small service.",scale:"Auto-pause on idle (not pure zero)",container:"Yes",managed:"Partial",
+  specs:["auto HTTPS","auto-scale","no orchestration","VPC connector"],
+  steps:["Push your container to <b>ECR</b> (or connect GitHub).","App Runner → <b>Create service</b> → pick the image.","Set vCPU/memory + port; HTTPS auto-provisioned.","Configure auto-scaling min/max.","Deploy — live URL in minutes."]},
+ {rank:"04",name:"Amazon ECS on Fargate",kind:"Serverless containers",tier:"paid",accent:"var(--amber)",
+  desc:"Run Docker containers without managing EC2. Full VPC networking, no duration limit, blue-green + canary deploys. The workhorse for long-running or stateful agent services.",
+  use:"A long-running multi-agent backend with WebSocket sessions or workers that Lambda's 15-min cap can't hold.",
+  cost:"$0.04048/vCPU-hr + memory. No free tier. ~$8–15/mo tiny 24/7 task.",scale:"Manual scale-to-zero config",container:"Yes",managed:"No",
+  specs:["no time limit","full VPC","Fargate Spot","canary deploys"],
+  steps:["Push image to <b>ECR</b>.","Create an ECS <b>cluster</b> (Fargate).","Define a <b>task definition</b>.","Create a <b>service</b> behind an ALB.","Set auto-scaling; deploy."]},
+ {rank:"05",name:"Amazon SageMaker",kind:"ML platform · endpoints",tier:"paid",accent:"var(--violet)",
+  desc:"Full ML lifecycle — train, host, and serve custom or open-source models behind real-time endpoints. Use when your agent needs a self-hosted model, not just a Bedrock-hosted one.",
+  use:"An agent powered by a fine-tuned open-source LLM you host yourself via a SageMaker inference endpoint.",
+  cost:"Per instance-hour for endpoints. Limited 2-mo free tier on some instances.",scale:"Serverless Inference option",container:"Yes",managed:"Partial",
+  specs:["custom models","fine-tuning","JumpStart","serverless inf."],
+  steps:["Open <b>SageMaker Studio</b>.","Pick a model from <b>JumpStart</b> or bring your own.","Fine-tune or deploy as-is.","<b>Create an endpoint</b> (real-time / serverless).","Call it from your agent layer."]},
+ {rank:"06",name:"Bedrock (model API, direct)",kind:"Foundation-model API",tier:"low",accent:"var(--sky)",
+  desc:"Skip the agent framework and call foundation models (Claude, Titan, Llama) directly via the Bedrock API. Your code owns the agent loop; Bedrock just serves tokens.",
+  use:"A custom Python/Node agent where YOU own orchestration, tool-calling, and RAG, needing only inference.",
+  cost:"Per input/output token. Pay only for calls — no idle cost.",scale:"Pure pay-per-token",container:"N/A",managed:"No",
+  specs:["Claude / Titan / Llama","tool use","guardrails","token billing"],
+  steps:["Bedrock → <b>Model access</b> → enable models.","Get an IAM role for the runtime.","Call <b>InvokeModel</b> / Converse API.","Add tool-use + guardrails.","Host the app on any compute above."]},
+ {rank:"07",name:"Amazon EKS (Kubernetes)",kind:"Managed Kubernetes",tier:"ent",accent:"var(--rose)",
+  desc:"Managed Kubernetes for teams standardized on K8s. Maximum control and portability for complex multi-agent systems; the steepest operational curve here.",
+  use:"A large multi-agent platform run by a platform team needing K8s-native networking, GitOps, and portability.",
+  cost:"$0.10/hr per cluster + node/Fargate compute. Enterprise-scale.",scale:"HPA / Karpenter autoscaling",container:"Yes",managed:"No",
+  specs:["Kubernetes","Karpenter","GitOps","max control"],
+  steps:["Create an <b>EKS cluster</b> (eksctl).","Attach node groups or Fargate profiles.","Push to <b>ECR</b>; write Helm charts.","Deploy agents as pods + services.","Add ingress, autoscaling, observability."]},
+ {rank:"08",name:"AWS Lambda (zip / native)",kind:"Serverless function",tier:"free",accent:"var(--jade)",
+  desc:"The classic Lambda: upload code as a zip (no Docker). Perfect for lightweight Python/Node agent glue, webhooks, and tool endpoints that call Bedrock.",
+  use:"A tool-endpoint an agent calls — e.g. look up an order or hit an internal API.",
+  cost:"Same permanent free tier as the container path. $0 for most light use.",scale:"True scale-to-zero",container:"No",managed:"No",
+  specs:["zip upload","layers","fast cold start","free tier"],
+  steps:["Write your handler (Python/Node).","Zip it (deps as a <b>Lambda layer</b>).","Create the function → upload zip.","Add a trigger (API GW, EventBridge, S3).","Test + deploy."]},
+ {rank:"09",name:"Amazon EC2 (self-managed)",kind:"Virtual servers",tier:"low",accent:"var(--sky)",
+  desc:"A raw virtual machine you fully control. Install anything, run any agent stack, keep long-lived processes. The most flexible and the most hands-on to operate.",
+  use:"A persistent agent daemon or GPU-backed inference box where you want full OS-level control.",
+  cost:"750 hrs/mo of t2/t3.micro free for 12 months, then per-hour.",scale:"Auto Scaling Groups",container:"Optional",managed:"No",
+  specs:["12-mo free micro","GPU options","full OS control","Spot"],
+  steps:["Launch an <b>EC2 instance</b> (free-tier micro).","SSH in; install Docker / runtime.","Deploy app + process manager.","Open ports; add Elastic IP or ALB.","Optional: Auto Scaling Group."]},
+ {rank:"10",name:"AWS Amplify + Lambda",kind:"Full-stack / hosting",tier:"free",accent:"var(--jade)",
+  desc:"Front-end hosting + serverless backend in one flow. Great when your agent has a web UI — Amplify hosts the app and wires up Lambda functions and auth for you.",
+  use:"A chat-style agent UI where Amplify serves the front end and Lambda + Bedrock power the backend.",
+  cost:"Generous free tier for hosting + builds. Backend billed via Lambda.",scale:"Serverless backend",container:"No",managed:"Partial",
+  specs:["web hosting","auth built-in","CI/CD","serverless API"],
+  steps:["Install Amplify CLI; <b>amplify init</b>.","Add hosting + auth + an API (Lambda).","Connect Lambda to Bedrock.","<b>amplify push</b> to deploy backend.","Connect Git for CI/CD."]},
+ {rank:"11",name:"Bedrock AgentCore Gateway",kind:"Tool / MCP layer",tier:"paid",accent:"var(--amber)",
+  desc:"Turn existing APIs, Lambda functions, or OpenAPI specs into tools any MCP-compatible agent can call — without rewriting code. The connective tissue for tool-using agents.",
+  use:"Exposing your Salesforce/internal APIs as governed MCP tools so any agent can create a case or fetch a record.",
+  cost:"Per Gateway request. Pairs with AgentCore Runtime billing.",scale:"Serverless",container:"No",managed:"Yes",
+  specs:["MCP protocol","wraps Lambda/OpenAPI","auth built-in","governed"],
+  steps:["Identify the APIs/Lambdas to expose.","AgentCore → <b>create a Gateway</b> pointed at your specs.","It auto-generates MCP tool definitions.","Attach auth + access controls.","Any MCP agent can call these tools."]},
+ {rank:"12",name:"Bedrock Agents (Classic)",kind:"Legacy managed agent",tier:"ent",accent:"var(--rose)",
+  desc:"The original 2023 managed-agent service. Single-agent framework with action groups + knowledge bases. Closed to new customers after Jul 30, 2026 — here for context and migration only.",
+  use:"Existing production agents on Classic, now planning a 2–4 week migration to AgentCore.",
+  cost:"Maintenance mode. New builds should use AgentCore instead.",scale:"Managed",container:"No",managed:"Yes (legacy)",
+  specs:["LEGACY","no new customers","action groups","→ migrate"],
+  steps:["<b>New projects: skip this</b> — use AgentCore (card 01).","Existing users: run the <b>Import-Agent</b> toolkit.","It converts your definition to LangGraph.","Test in staging on AgentCore Runtime.","Flip traffic after validation (~2–4 wks)."]}
+];
+const tierName={free:"Free-eligible",low:"Low cost",paid:"Pay-as-you-go",ent:"Enterprise"};
+const grid=document.getElementById('grid');
+methods.forEach(m=>{
+  const el=document.createElement('div');el.className='card';el.dataset.tier=m.tier;
+  el.style.setProperty('--accent',m.accent);
+  el.innerHTML=`<div class="top"><span class="rank">${m.rank} / 12</span><span class="tier ${m.tier}">${tierName[m.tier]}</span></div>
+  <span class="kind">${m.kind}</span><h3>${m.name}</h3><p class="desc">${m.desc}</p>
+  <div class="usecase"><div class="ut">Use case</div><div class="ud">${m.use}</div></div>
+  <div class="rowline"><b>Cost</b><span>${m.cost}</span></div>
+  <div class="rowline"><b>Scaling</b><span>${m.scale}</span></div>
+  <div class="spec">${m.specs.map(s=>`<span>${s}</span>`).join('')}</div>
+  <details class="steps"><summary><span class="arw">▶</span> Deploy steps</summary>
+  <ol>${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`;
+  grid.appendChild(el);
+});
+const tbody=document.getElementById('tbody');
+methods.forEach(m=>{const tr=document.createElement('tr');
+  tr.innerHTML=`<td><b>${m.name}</b></td><td><span class="pill p-${m.tier}">${tierName[m.tier]}</span></td>
+  <td>${m.scale}</td><td>${m.container}</td><td>${m.managed}</td>
+  <td>${m.use.length>58?m.use.slice(0,56)+'…':m.use}</td>`;tbody.appendChild(tr);});
+document.querySelectorAll('.chip[data-f]').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-f]').forEach(x=>x.classList.remove('active'));c.classList.add('active');
+  const f=c.dataset.f;document.querySelectorAll('#grid .card').forEach(card=>
+    card.classList.toggle('hide',f!=='all'&&card.dataset.tier!==f));
+}));
+
+/* ---------- CDK PROJECT FILES ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(code,lang){
+  let s=esc(code);
+  if(lang==='py'){
+    s=s.replace(/(#.*)/g,'<span class="cm">$1</span>')
+       .replace(/\b(import|from|def|class|return|if|for|in|not|None|os|True|False)\b/g,'<span class="kw">$1</span>')
+       .replace(/("""[\s\S]*?"""|"[^"]*"|'[^']*')/g,'<span class="st">$1</span>');
+  }else if(lang==='ts'){
+    s=s.replace(/(\/\/.*|\/\*[\s\S]*?\*\/)/g,'<span class="cm">$1</span>')
+       .replace(/\b(import|from|export|class|extends|new|const|super|constructor|return|require)\b/g,'<span class="kw">$1</span>')
+       .replace(/('[^']*'|"[^"]*"|`[^`]*`)/g,'<span class="st">$1</span>');
+  }else if(lang==='docker'){
+    s=s.replace(/(#.*)/g,'<span class="cm">$1</span>')
+       .replace(/^(FROM|COPY|RUN|ENV|EXPOSE|CMD|WORKDIR|AS)\b/gm,'<span class="kw">$1</span>');
+  }else if(lang==='json'){
+    s=s.replace(/("[^"]*")(\s*:)/g,'<span class="nm">$1</span>$2').replace(/:( *"[^"]*")/g,':<span class="st">$1</span>');
+  }
+  return s;
+}
+const files=[
+ {group:"app",name:"main.py",lang:"py",code:`"""QR code generation service. Runs 3 ways from ONE image:
+  - Web server (App Runner / ECS Fargate) -> uvicorn on $PORT
+  - Lambda container -> Mangum adapter (set ENTRY=lambda)"""
+import base64, io, os
+import qrcode
+from fastapi import FastAPI, Response
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+app = FastAPI(title="QR Service", version="1.0")
+
+class QRRequest(BaseModel):
+    data: str
+    box_size: int = 10
+    border: int = 4
+
+def make_png(data, box_size=10, border=4):
+    qr = qrcode.QRCode(box_size=box_size, border=border)
+    qr.add_data(data); qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    buf = io.BytesIO(); img.save(buf, format="PNG")
+    return buf.getvalue()
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.get("/qr.png")
+def qr_get(data: str, box_size: int = 10, border: int = 4):
+    return Response(content=make_png(data, box_size, border),
+                    media_type="image/png")
+
+@app.post("/qr")
+def qr_post(req: QRRequest):
+    png = make_png(req.data, req.box_size, req.border)
+    return {"data": req.data, "png_base64": base64.b64encode(png).decode()}
+
+# Lambda entrypoint (only when ENTRY=lambda)
+if os.getenv("ENTRY") == "lambda":
+    from mangum import Mangum
+    handler = Mangum(app)`},
+ {group:"app",name:"Dockerfile",lang:"docker",code:`# Single image, two run modes.
+# Web (App Runner/Fargate): default CMD runs uvicorn.
+# Lambda: override CMD to the RIC handler.
+
+FROM public.ecr.aws/lambda/python:3.12 AS lambda
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt -t "\${LAMBDA_TASK_ROOT}"
+COPY main.py \${LAMBDA_TASK_ROOT}/
+ENV ENTRY=lambda
+CMD ["main.handler"]
+
+# ---- Web image (App Runner + Fargate) ----
+FROM python:3.12-slim AS web
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY main.py .
+ENV PORT=8080
+EXPOSE 8080
+CMD ["sh","-c","uvicorn main:app --host 0.0.0.0 --port \${PORT}"]`},
+ {group:"app",name:"requirements.txt",lang:"txt",code:`fastapi==0.115.0
+uvicorn==0.30.6
+qrcode==7.4.2
+pillow==10.4.0
+pydantic==2.9.0
+mangum==0.17.0`},
+ {group:"lib",name:"lambda-stack.ts",lang:"ts",code:`import * as cdk from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
+
+// Lambda (container image) - the FREE-TIER target.
+// 1M requests + 400k GB-sec free every month, forever.
+export class QrLambdaStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+    const fn = new lambda.DockerImageFunction(this, 'QrFn', {
+      code: lambda.DockerImageCode.fromImageAsset('app', {
+        target: 'lambda',
+        platform: Platform.LINUX_AMD64,
+      }),
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(15),
+    });
+    const url = fn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.NONE,
+    });
+    new cdk.CfnOutput(this, 'LambdaUrl', { value: url.url });
+  }
+}`},
+ {group:"lib",name:"apprunner-stack.ts",lang:"ts",code:`import * as cdk from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import * as apprunner from '@aws-cdk/aws-apprunner-alpha';
+import { DockerImageAsset, Platform } from 'aws-cdk-lib/aws-ecr-assets';
+
+// App Runner - the SIMPLEST always-on target.
+// Auto HTTPS + scaling. Bills from day one (~$5-25/mo).
+export class QrAppRunnerStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+    const img = new DockerImageAsset(this, 'QrWebImage', {
+      directory: 'app', target: 'web', platform: Platform.LINUX_AMD64,
+    });
+    const service = new apprunner.Service(this, 'QrService', {
+      source: apprunner.Source.fromAsset({
+        asset: img,
+        imageConfiguration: { port: 8080 },
+      }),
+      cpu: apprunner.Cpu.QUARTER_VCPU,
+      memory: apprunner.Memory.HALF_GB,
+    });
+    new cdk.CfnOutput(this, 'AppRunnerUrl', {
+      value: \`https://\${service.serviceUrl}\`,
+    });
+  }
+}`},
+ {group:"lib",name:"fargate-stack.ts",lang:"ts",code:`import * as cdk from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as ecs from 'aws-cdk-lib/aws-ecs';
+import * as ecsPatterns from 'aws-cdk-lib/aws-ecs-patterns';
+import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
+
+// ECS Fargate - the CONTROL target. No time limit, full VPC.
+// No free tier (~$8-15/mo). WATCH: NAT gateway ~$32/mo.
+export class QrFargateStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+    const vpc = new ec2.Vpc(this, 'QrVpc', { maxAzs: 2, natGateways: 1 });
+    const cluster = new ecs.Cluster(this, 'QrCluster', { vpc });
+    const svc = new ecsPatterns.ApplicationLoadBalancedFargateService(
+      this, 'QrAlbSvc', {
+        cluster, cpu: 256, memoryLimitMiB: 512, desiredCount: 1,
+        taskImageOptions: {
+          image: ecs.ContainerImage.fromAsset('app', {
+            target: 'web', platform: Platform.LINUX_AMD64,
+          }),
+          containerPort: 8080,
+        },
+        publicLoadBalancer: true,
+      });
+    svc.targetGroup.configureHealthCheck({ path: '/health' });
+    const scaling = svc.service.autoScaleTaskCount({ maxCapacity: 3, minCapacity: 1 });
+    scaling.scaleOnCpuUtilization('Cpu', { targetUtilizationPercent: 60 });
+    new cdk.CfnOutput(this, 'FargateUrl', {
+      value: \`http://\${svc.loadBalancer.loadBalancerDnsName}\`,
+    });
+  }
+}`},
+ {group:"bin",name:"app.ts",lang:"ts",code:`#!/usr/bin/env node
+import 'source-map-support/register';
+import * as cdk from 'aws-cdk-lib';
+import { QrLambdaStack } from '../lib/lambda-stack';
+import { QrAppRunnerStack } from '../lib/apprunner-stack';
+import { QrFargateStack } from '../lib/fargate-stack';
+
+const app = new cdk.App();
+const env = {
+  account: process.env.CDK_DEFAULT_ACCOUNT,
+  region: process.env.CDK_DEFAULT_REGION || 'us-east-1',
+};
+
+// Pick a target at deploy time:
+//   cdk deploy -c target=lambda      (free tier - default)
+//   cdk deploy -c target=apprunner   (simplest always-on)
+//   cdk deploy -c target=fargate     (most control)
+//   cdk deploy -c target=all         (all three)
+const target = (app.node.tryGetContext('target') || 'lambda').toLowerCase();
+
+if (target === 'lambda' || target === 'all')
+  new QrLambdaStack(app, 'QrLambdaStack', { env });
+if (target === 'apprunner' || target === 'all')
+  new QrAppRunnerStack(app, 'QrAppRunnerStack', { env });
+if (target === 'fargate' || target === 'all')
+  new QrFargateStack(app, 'QrFargateStack', { env });`},
+ {group:"root",name:"package.json",lang:"json",code:`{
+  "name": "qr-cdk",
+  "version": "1.0.0",
+  "bin": { "qr-cdk": "bin/app.js" },
+  "scripts": {
+    "build": "tsc",
+    "deploy:lambda": "cdk deploy -c target=lambda",
+    "deploy:apprunner": "cdk deploy -c target=apprunner",
+    "deploy:fargate": "cdk deploy -c target=fargate",
+    "deploy:all": "cdk deploy -c target=all --all",
+    "destroy:all": "cdk destroy -c target=all --all"
+  },
+  "dependencies": {
+    "@aws-cdk/aws-apprunner-alpha": "^2.150.0-alpha.0",
+    "aws-cdk-lib": "^2.150.0",
+    "constructs": "^10.3.0",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.150.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  }
+}`}
+];
+const groups={root:"root",app:"app/",lib:"lib/",bin:"bin/"};
+const tree=document.getElementById('tree');
+const order=["root","app","lib","bin"];
+const labels={root:"Project root",app:"app/",lib:"lib/ (stacks)",bin:"bin/"};
+order.forEach(g=>{
+  const dir=document.createElement('div');dir.className='dir';dir.textContent=labels[g];tree.appendChild(dir);
+  files.filter(f=>f.group===g).forEach((f,i)=>{
+    const n=document.createElement('div');n.className='fnode';n.dataset.name=f.name;
+    n.innerHTML=`<span class="fi">📄</span>${f.name}`;
+    n.addEventListener('click',()=>showFile(f,n));
+    tree.appendChild(n);
+  });
+});
+const codeEl=document.getElementById('code'),cfEl=document.getElementById('cf');
+let current=files[0];
+function showFile(f,node){
+  current=f;
+  document.querySelectorAll('.fnode').forEach(x=>x.classList.remove('active'));
+  if(node)node.classList.add('active');
+  cfEl.textContent=(groups[f.group]||'')+f.name;
+  codeEl.innerHTML=hl(f.code,f.lang);
+}
+showFile(files[0],document.querySelector('.fnode'));
+document.getElementById('copy').addEventListener('click',function(){
+  navigator.clipboard.writeText(current.code).then(()=>{
+    this.textContent='Copied ✓';this.classList.add('done');
+    setTimeout(()=>{this.textContent='Copy';this.classList.remove('done')},1400);
+  });
+});
+
+/* ---------- DEPLOY COMMANDS ---------- */
+const cmds=[
+ {l:"Free tier · best for QR",c:"npm run deploy:lambda",d:"Container Lambda + Function URL. Scales to zero. Likely $0."},
+ {l:"Simplest always-on",c:"npm run deploy:apprunner",d:"Managed container, auto HTTPS + scaling. Bills from day one."},
+ {l:"Most control",c:"npm run deploy:fargate",d:"ECS Fargate behind an ALB, full VPC. Watch the NAT gateway."},
+ {l:"All three at once",c:"npm run deploy:all",d:"Deploys Lambda + App Runner + Fargate stacks together."},
+ {l:"Smoke test any target",c:"curl <url>/qr.png?data=hello",d:"Each deploy prints its URL. Append /qr.png to test."},
+ {l:"Stop all charges",c:"npm run destroy:all",d:"Tears down every stack. Run when you're done testing."}
+];
+const cmdWrap=document.getElementById('cmds');
+cmds.forEach(x=>{
+  const d=document.createElement('div');d.className='cmd';
+  d.innerHTML=`<div class="cl">${x.l}</div><code>${esc(x.c)}</code><div class="desc">${x.d}</div>`;
+  d.style.cursor='pointer';d.title='Click to copy';
+  d.addEventListener('click',()=>navigator.clipboard.writeText(x.c).then(()=>{
+    const cl=d.querySelector('.cl');const t=cl.textContent;cl.textContent='COPIED ✓';cl.style.color='var(--jade)';
+    setTimeout(()=>{cl.textContent=t;cl.style.color=''},1200);
+  }));
+  cmdWrap.appendChild(d);
+});
+
+/* ---------- MCP SERVERS ---------- */
+const mcps=[
+ {name:"AWS IaC MCP Server",role:"iac",accent:"var(--jade)",pkg:"awslabs.aws-iac-mcp-server",
+  tag:"Newest · replaces CDK server",
+  desc:"Infrastructure-as-Code across CDK + more, with best-practice patterns and CDK Nag security checks. The recommended way to scaffold any of the deploy stacks here.",
+  serves:["CDK stacks","Lambda","App Runner","ECS","EKS"]},
+ {name:"CDK MCP Server",role:"iac",accent:"var(--sky)",pkg:"awslabs.cdk-mcp-server",
+  tag:"Transitioning → IaC server",
+  desc:"CDK best practices, infra patterns, CDK Nag rules, and Bedrock Agent action-group schema generation. Being folded into the IaC server — use for existing CDK flows.",
+  serves:["CDK stacks","Bedrock schemas","security"]},
+ {name:"Terraform MCP Server",role:"iac",accent:"var(--sky)",pkg:"awslabs.terraform-mcp-server",
+  tag:"IaC · Checkov scanning",
+  desc:"Terraform workflows with integrated Checkov security scanning and AWS provider docs. Use if you prefer Terraform over CDK for the same targets.",
+  serves:["Terraform","all compute"]},
+ {name:"CloudFormation MCP Server",role:"iac",accent:"var(--sky)",pkg:"awslabs.cfn-mcp-server",
+  tag:"Cloud Control API",
+  desc:"Direct CloudFormation resource management via the Cloud Control API — 1100+ AWS resource types. The low-level path when you're not using CDK/Terraform.",
+  serves:["CloudFormation","1100+ resources"]},
+ {name:"Lambda MCP Server",role:"compute",accent:"var(--jade)",pkg:"awslabs.lambda-mcp-server",
+  tag:"Free-tier target",
+  desc:"Bridges MCP clients to your Lambda functions, letting an AI model invoke them as tools without code changes. Backs deploy target #2 / #8.",
+  serves:["Lambda (container)","Lambda (zip)"]},
+ {name:"ECS MCP Server",role:"compute",accent:"var(--amber)",pkg:"awslabs.ecs-mcp-server",
+  tag:"Containers · Express Mode",
+  desc:"Container orchestration and ECS application deployment, with an Express Mode for rapid dev. Backs the ECS Fargate target (#4) — and App Runner-style container flows.",
+  serves:["ECS Fargate","App Runner"]},
+ {name:"EKS MCP Server",role:"compute",accent:"var(--rose)",pkg:"awslabs.eks-mcp-server",
+  tag:"Kubernetes",
+  desc:"Kubernetes-native app deployment and cluster interaction following AWS best practices. Backs the EKS target (#7) for multi-agent platforms.",
+  serves:["EKS","Kubernetes"]},
+ {name:"Finch MCP Server",role:"compute",accent:"var(--violet)",pkg:"awslabs.finch-mcp-server",
+  tag:"Local container builds",
+  desc:"Open-source container build tooling — build the QR image locally before pushing to ECR for any container target.",
+  serves:["image builds","ECR push"]},
+ {name:"Bedrock Data Automation MCP",role:"agent",accent:"var(--amber)",pkg:"awslabs.aws-bedrock-data-automation-mcp-server",
+  tag:"Bedrock · multimodal",
+  desc:"Analyze documents, images, video, and audio via Amazon Bedrock Data Automation projects. Useful when your agent workload does multimodal extraction.",
+  serves:["Bedrock","AgentCore"]},
+ {name:"SageMaker HyperPod MCP",role:"agent",accent:"var(--violet)",pkg:"awslabs.sagemaker-hyperpod-mcp-server",
+  tag:"Self-hosted models",
+  desc:"SageMaker HyperPod cluster management and model development workflows. Backs the SageMaker target (#5) when you host your own model.",
+  serves:["SageMaker","custom models"]},
+ {name:"DynamoDB MCP Server",role:"agent",accent:"var(--sky)",pkg:"awslabs.dynamodb-mcp-server",
+  tag:"Agent memory / state",
+  desc:"Full DynamoDB operations with a data-modeling workflow. Common as the persistent store behind an agent's memory or a multi-server MCP setup.",
+  serves:["DynamoDB","agent state"]},
+ {name:"AWS Pricing / Cost Analysis MCP",role:"ops",accent:"var(--jade)",pkg:"awslabs.aws-pricing-mcp-server",
+  tag:"Cost before deploy",
+  desc:"Ask \u201cwhat would this CDK project cost per month?\u201d and get an estimate before you deploy. The direct answer to this atlas's cost tripwires.",
+  serves:["cost estimates","all targets"]},
+ {name:"AWS Documentation MCP Server",role:"ops",accent:"var(--sky)",pkg:"awslabs.aws-documentation-mcp-server",
+  tag:"Up-to-date docs",
+  desc:"Research and generate up-to-date code for any AWS service, including Bedrock inline agents. Keeps the assistant current past its training cutoff.",
+  serves:["docs","code gen","all services"]},
+ {name:"AWS API / Knowledge MCP (managed)",role:"ops",accent:"var(--amber)",pkg:"remote · hosted by AWS",
+  tag:"Managed · secure",
+  desc:"Remote AWS-hosted server combining broad AWS API support with the latest docs, API refs, and What's New posts. Start here for secure, auditable AWS interactions.",
+  serves:["AWS API","auditable ops"]}
+];
+const mroleName={iac:"IaC / scaffolding",compute:"Compute targets",agent:"Agents / models",ops:"Cost / docs / ops"};
+const mcpgrid=document.getElementById('mcpgrid');
+mcps.forEach(s=>{
+  const el=document.createElement('div');el.className='card';el.dataset.mrole=s.role;
+  el.style.setProperty('--accent',s.accent);
+  el.innerHTML=`<div class="top"><span class="rank">MCP</span><span class="tier low">${mroleName[s.role]}</span></div>
+  <span class="kind">${s.tag}</span><h3>${s.name}</h3><p class="desc">${s.desc}</p>
+  <div class="rowline"><b>Package</b><span class="mono" style="color:var(--jade);word-break:break-all">${s.pkg}</span></div>
+  <div class="spec">${s.serves.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  mcpgrid.appendChild(el);
+});
+document.querySelectorAll('.chip[data-mf]').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-mf]').forEach(x=>x.classList.remove('active'));c.classList.add('active');
+  const f=c.dataset.mf;document.querySelectorAll('#mcpgrid .card').forEach(card=>
+    card.classList.toggle('hide',f!=='all'&&card.dataset.mrole!==f));
+}));
+</script>
+</body>
+</html>
